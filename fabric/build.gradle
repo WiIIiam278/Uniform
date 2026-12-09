@@ -1,7 +1,27 @@
+import net.fabricmc.loom.configuration.providers.minecraft.library.LibraryProcessor
+import net.fabricmc.loom.configuration.providers.minecraft.library.LibraryProcessorManager
+import net.fabricmc.loom.configuration.providers.minecraft.library.processors.LWJGL3UpgradeLibraryProcessor
+
 plugins {
     id 'gg.essential.multi-version'
     id 'gg.essential.defaults'
     id 'java-library'
+}
+
+// Loom currently can't parse unexpected LWJGL versions like "3.4.3-mojang"
+// TODO: Remove this when Loom supports these versions for MC 26.4+
+if (platform.mcVersion >= 260400) {
+    loom.libraryProcessors.set(LibraryProcessorManager.DEFAULT_LIBRARY_PROCESSORS.collect { factory ->
+        { platform, context ->
+            def processor = factory.apply(platform, context)
+            processor instanceof LWJGL3UpgradeLibraryProcessor ? new LibraryProcessor(platform, context) {
+                @Override
+                LibraryProcessor.ApplicationResult getApplicationResult() {
+                    return LibraryProcessor.ApplicationResult.DONT_APPLY
+                }
+            } : processor
+        } as LibraryProcessorManager.LibraryProcessorFactory
+    })
 }
 
 dependencies {
@@ -29,11 +49,18 @@ dependencies {
     } else if (platform.mcVersion == 260100) {
         fabricApiVersion = "0.145.1+26.1"
         fabricPermissionsApiVersion = "0.7.0"
+    } else if (platform.mcVersion == 260400) {
+        fabricApiVersion = "0.169.2+26.4"
+        fabricPermissionsApiVersion = "0.7.2"
     } else {
         throw org.gradle.api.GradleException("Unsupported platform $platform")
     }
 
     modCompileOnly "net.fabricmc.fabric-api:fabric-api:$fabricApiVersion"
+    if (platform.mcVersion >= 260400) {
+        // Bundled with Fabric Loader
+        compileOnly 'io.github.llamalad7:mixinextras-fabric:0.5.0'
+    }
 
     modImplementation include("me.lucko:fabric-permissions-api:$fabricPermissionsApiVersion")
 

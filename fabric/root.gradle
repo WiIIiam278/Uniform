@@ -4,6 +4,7 @@ plugins {
 
 preprocess {
     // preprocessor remaps Yarn sources automatically as 26.x is unobfuscated
+    def fabric260400 = createNode("26.4", 260400, "mojang")
     def fabric260100 = createNode("26.1", 260100, "mojang")
 
     def fabric12111 = createNode("1.21.11", 12111, "yarn")
@@ -14,6 +15,7 @@ preprocess {
     def fabric12101 = createNode("1.21.1", 12101, "yarn")
     def fabric12001 = createNode("1.20.1", 12001, "yarn")
 
+    fabric260400.link(fabric260100, null)
     fabric260100.link(fabric12111, null)
     fabric12111.link(fabric12110, null)
     fabric12110.link(fabric12108, null)

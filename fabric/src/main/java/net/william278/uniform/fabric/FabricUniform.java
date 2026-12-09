@@ -23,6 +23,7 @@ package net.william278.uniform.fabric;
 
 import com.google.common.collect.Sets;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.tree.LiteralCommandNode;
 import lombok.Getter;
 import lombok.Setter;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -62,7 +63,7 @@ public final class FabricUniform implements Uniform {
         CommandRegistrationCallback.EVENT.register((dispatcher, registry, environment) ->
                 commands.forEach(command -> {
                     final LiteralArgumentBuilder<ServerCommandSource> builder = command.createBuilder();
-                    dispatcher.register(builder);
+                    final LiteralCommandNode<ServerCommandSource> node = dispatcher.register(builder);
 
                     final Set<String> aliases = Sets.newHashSet(command.getAliases());
                     command.getAliases().forEach(a -> aliases.add(modId + ":" + a));
@@ -70,7 +71,7 @@ public final class FabricUniform implements Uniform {
                     aliases.forEach(alias -> dispatcher.register(
                             LiteralArgumentBuilder.<ServerCommandSource>literal(alias)
                                     .requires(builder.getRequirement()).executes(builder.getCommand())
-                                    .redirect(builder.build())
+                                    .redirect(node)
                     ));
                 })
         );
